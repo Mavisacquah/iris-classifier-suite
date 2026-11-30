@@ -1,0 +1,33 @@
+# Environment Variables (Keep API keys secret!)
+.env
+.env.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/venv/
+venv/
+ENV/
+.pytest_cache/
+.coverage
+
+# Node & Expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# macOS & Windows
+.DS_Store
+Thumbs.db
+*.log

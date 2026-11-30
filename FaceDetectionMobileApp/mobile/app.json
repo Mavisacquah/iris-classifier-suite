@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "FaceDetect AI",
+    "slug": "facedetect-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0f1d"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.facedetect.ai",
+      "infoPlist": {
+        "NSCameraUsageDescription": "FaceDetect AI needs camera access so you can take photos to detect faces.",
+        "NSPhotoLibraryUsageDescription": "FaceDetect AI needs gallery access so you can select photos to detect faces."
+      }
+    },
+    "android": {
+      "package": "com.facedetect.ai",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow FaceDetect AI to access your camera to take photos for face detection."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow FaceDetect AI to access your photo gallery to select photos for face detection."
+        }
+      ]
+    ]
+  }
+}

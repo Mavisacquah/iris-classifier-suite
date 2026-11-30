@@ -16,10 +16,15 @@ from fastapi import FastAPI, File, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image
+from pathlib import Path
 from pydantic import BaseModel
 
-# Load environment variables from .env
-load_dotenv()
+# Load environment variables from .env located alongside this file or parent
+_env_path = Path(__file__).parent / ".env"
+if _env_path.exists():
+    load_dotenv(dotenv_path=_env_path)
+else:
+    load_dotenv()
 
 app = FastAPI(
     title="FaceDetect AI Backend",
