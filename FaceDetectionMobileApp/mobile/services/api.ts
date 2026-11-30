@@ -10,13 +10,10 @@ export function getDefaultBackendUrl(): string {
     if (hostname !== "localhost" && hostname !== "127.0.0.1") {
       return `${window.location.origin}/api`;
     }
+    return "http://localhost:8000";
   }
-  if (Platform.OS === "android") {
-    // Android emulator loops back to host via 10.0.2.2
-    return "http://10.0.2.2:8000";
-  }
-  // iOS simulator, macOS, and local Web preview connect to localhost
-  return "http://localhost:8000";
+  // On physical iOS or Android phones connected via Wi-Fi:
+  return "http://10.212.4.214:8000";
 }
 
 export async function getActiveBackendUrl(): Promise<string> {

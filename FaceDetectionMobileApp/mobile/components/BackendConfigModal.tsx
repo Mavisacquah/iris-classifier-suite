@@ -118,15 +118,21 @@ export const BackendConfigModal: React.FC<BackendConfigModalProps> = ({
           <View style={styles.presetRow}>
             <TouchableOpacity
               style={styles.presetButton}
+              onPress={() => setUrl("http://10.212.4.214:8000")}
+            >
+              <Text style={styles.presetText}>Wi-Fi (Phone)</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.presetButton}
               onPress={() => setUrl("http://localhost:8000")}
             >
-              <Text style={styles.presetText}>Localhost (iOS/Web)</Text>
+              <Text style={styles.presetText}>Localhost</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.presetButton}
               onPress={() => setUrl("http://10.0.2.2:8000")}
             >
-              <Text style={styles.presetText}>10.0.2.2 (Android)</Text>
+              <Text style={styles.presetText}>10.0.2.2</Text>
             </TouchableOpacity>
           </View>
 
