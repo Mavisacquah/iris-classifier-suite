@@ -5,6 +5,7 @@ Proxies image detection requests to the user's deployed Ultralytics model-3.
 
 from __future__ import annotations
 
+import asyncio
 import io
 import os
 import time
@@ -290,31 +291,41 @@ async def detect_faces(file: UploadFile = File(...)):
     }
 
     start_time = time.time()
+    last_exc: Optional[Exception] = None
+    response = None
 
-    try:
-        async with httpx.AsyncClient(timeout=35.0) as client:
-            response = await client.post(
-                endpoint,
-                files=files_payload,
-                headers=headers,
-            )
-            elapsed_time_ms = round((time.time() - start_time) * 1000, 2)
+    for attempt in range(2):
+        try:
+            async with httpx.AsyncClient(timeout=45.0) as client:
+                response = await client.post(
+                    endpoint,
+                    files=files_payload,
+                    headers=headers,
+                )
+                elapsed_time_ms = round((time.time() - start_time) * 1000, 2)
+                last_exc = None
+                break
+        except (httpx.ConnectError, httpx.RemoteProtocolError) as exc:
+            last_exc = exc
+            if attempt == 0:
+                await asyncio.sleep(1.0)
+                continue
+        except httpx.TimeoutException as exc:
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail="Connection to Ultralytics model timed out after 45 seconds. Please verify model-3 is ready.",
+            ) from exc
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Error communicating with Ultralytics API: {str(exc)}",
+            ) from exc
 
-    except httpx.TimeoutException as exc:
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail="Connection to Ultralytics model timed out after 35 seconds. Please verify model-3 is ready.",
-        ) from exc
-    except httpx.ConnectError as exc:
+    if last_exc is not None or response is None:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"Could not connect to Ultralytics endpoint '{endpoint}'. Please verify the URL.",
-        ) from exc
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error communicating with Ultralytics API: {str(exc)}",
-        ) from exc
+        ) from last_exc
 
     # 6. Handle HTTP response status from Ultralytics
     if response.status_code == 401 or response.status_code == 403:

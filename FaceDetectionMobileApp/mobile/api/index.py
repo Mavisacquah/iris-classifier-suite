@@ -5,6 +5,7 @@ Proxies image detection requests to Ultralytics YOLO model-3 securely.
 
 from __future__ import annotations
 
+import asyncio
 import io
 import os
 import time
@@ -221,20 +222,37 @@ async def detect_faces(file: UploadFile = File(...)):
     headers = {"Authorization": f"Bearer {api_key}"}
 
     start_time = time.time()
-    try:
-        async with httpx.AsyncClient(timeout=35.0) as client:
-            response = await client.post(endpoint, files=files_payload, headers=headers)
-            elapsed_time_ms = round((time.time() - start_time) * 1000, 2)
-    except httpx.TimeoutException as exc:
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail="Connection to Ultralytics model timed out after 35 seconds.",
-        ) from exc
-    except Exception as exc:
+    last_exc = None
+    response = None
+
+    for attempt in range(2):
+        try:
+            async with httpx.AsyncClient(timeout=45.0) as client:
+                response = await client.post(endpoint, files=files_payload, headers=headers)
+                elapsed_time_ms = round((time.time() - start_time) * 1000, 2)
+                last_exc = None
+                break
+        except (httpx.ConnectError, httpx.RemoteProtocolError) as exc:
+            last_exc = exc
+            if attempt == 0:
+                await asyncio.sleep(1.0)
+                continue
+        except httpx.TimeoutException as exc:
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail="Connection to Ultralytics model timed out after 45 seconds.",
+            ) from exc
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Error communicating with Ultralytics API: {str(exc)}",
+            ) from exc
+
+    if last_exc is not None or response is None:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Error communicating with Ultralytics API: {str(exc)}",
-        ) from exc
+            detail=f"Could not connect to Ultralytics endpoint '{endpoint}'.",
+        ) from last_exc
 
     if response.status_code in (401, 403):
         raise HTTPException(
