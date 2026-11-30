@@ -2,18 +2,13 @@ import { Platform } from "react-native";
 import { BackendHealth, DetectionResponse } from "../types/detection";
 import { getStoredBackendUrl } from "./storage";
 
-// Production backend URL (set after deploying to Render)
-// IMPORTANT: Update this URL after deploying the backend to Render.com
-const PRODUCTION_BACKEND_URL = "https://facedetect-ai-backend.onrender.com";
-
 // Default backend endpoint based on target platform
 export function getDefaultBackendUrl(): string {
-  // In production web builds, always use the deployed backend
+  // In production web builds (Vercel), use the same-origin /api Python serverless backend
   if (Platform.OS === "web" && typeof window !== "undefined") {
     const hostname = window.location?.hostname || "";
-    // If running on a deployed site (not localhost), use production backend
     if (hostname !== "localhost" && hostname !== "127.0.0.1") {
-      return PRODUCTION_BACKEND_URL;
+      return `${window.location.origin}/api`;
     }
   }
   if (Platform.OS === "android") {

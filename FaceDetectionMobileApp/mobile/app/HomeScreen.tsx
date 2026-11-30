@@ -28,7 +28,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <View style={styles.topBar}>
         <View style={styles.brandPill}>
           <Text style={styles.brandPillIcon}>⚡</Text>
-          <Text style={styles.brandPillText}>ULTRALYTICS YOLO · MODEL-3</Text>
+          <Text style={styles.brandPillText}>MAVIS2 DATASET · MODEL-3</Text>
         </View>
 
         <TouchableOpacity
@@ -61,7 +61,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           FaceDetect <Text style={styles.highlightText}>AI</Text>
         </Text>
         <Text style={styles.subtitle}>
-          High-performance face detection studio powered by a deployed Ultralytics YOLO model.
+          Face & person verification powered by Ultralytics YOLO model-3 trained on the Mavis2 dataset (mAP50: 95.8%).
         </Text>
       </View>
 
