@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import { LiveCameraModal } from "../components/LiveCameraModal";
 
 export interface SelectedImage {
   uri: string;
@@ -29,47 +30,11 @@ export const ImageSelectionScreen: React.FC<ImageSelectionScreenProps> = ({
   onCancel,
 }) => {
   const [loading, setLoading] = useState(false);
+  const [cameraVisible, setCameraVisible] = useState(false);
 
-  // Take photo using device camera
-  const handleTakePhoto = async () => {
-    try {
-      setLoading(true);
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
-
-      if (!permission.granted) {
-        Alert.alert(
-          "Camera Permission Required",
-          "FaceDetect AI needs camera access to capture a face photo. Please enable camera access in your device settings.",
-          [{ text: "OK" }]
-        );
-        return;
-      }
-
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: false,
-        quality: 0.9,
-      });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        const asset = result.assets[0];
-        const fileName = asset.fileName || `camera_${Date.now()}.jpg`;
-        const mimeType = asset.mimeType || "image/jpeg";
-
-        onImageSelected({
-          uri: asset.uri,
-          width: asset.width || 800,
-          height: asset.height || 600,
-          fileName,
-          mimeType,
-          fileSize: asset.fileSize,
-        });
-      }
-    } catch (err: any) {
-      Alert.alert("Camera Error", err.message || "Failed to capture image.");
-    } finally {
-      setLoading(false);
-    }
+  // Open live camera modal (works on both Mobile and Web)
+  const handleTakePhoto = () => {
+    setCameraVisible(true);
   };
 
   // Pick image from phone gallery
@@ -143,9 +108,9 @@ export const ImageSelectionScreen: React.FC<ImageSelectionScreenProps> = ({
             <Text style={styles.optionEmoji}>📷</Text>
           </View>
           <View style={styles.optionTextContainer}>
-            <Text style={styles.optionTitle}>Take Photo with Camera</Text>
+            <Text style={styles.optionTitle}>Capture Face with Camera</Text>
             <Text style={styles.optionDesc}>
-              Use your device's camera to photograph a person or group in real-time.
+              Open live camera on mobile or web to capture your face in real-time.
             </Text>
           </View>
           <Text style={styles.arrowIcon}>›</Text>
@@ -162,9 +127,9 @@ export const ImageSelectionScreen: React.FC<ImageSelectionScreenProps> = ({
             <Text style={styles.optionEmoji}>🖼️</Text>
           </View>
           <View style={styles.optionTextContainer}>
-            <Text style={styles.optionTitle}>Upload from Gallery</Text>
+            <Text style={styles.optionTitle}>Upload Image to Verify Face</Text>
             <Text style={styles.optionDesc}>
-              Select any saved picture, selfie, or crowded group photo from albums.
+              Select any photo from your device gallery or computer to verify faces.
             </Text>
           </View>
           <Text style={styles.arrowIcon}>›</Text>
@@ -199,6 +164,15 @@ export const ImageSelectionScreen: React.FC<ImageSelectionScreenProps> = ({
           </Text>
         </View>
       </View>
+
+      <LiveCameraModal
+        visible={cameraVisible}
+        onClose={() => setCameraVisible(false)}
+        onCapture={(img) => {
+          setCameraVisible(false);
+          onImageSelected(img);
+        }}
+      />
     </ScrollView>
   );
 };
