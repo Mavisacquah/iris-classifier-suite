@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { SafeAreaView, StatusBar, StyleSheet, View } from "react-native";
+import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from "react-native";
 import { BackendConfigModal } from "./components/BackendConfigModal";
 import { HomeScreen } from "./app/HomeScreen";
 import { ImageSelectionScreen, SelectedImage } from "./app/ImageSelectionScreen";
@@ -161,10 +161,16 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#0a0f1d",
+    backgroundColor: "#030712",
+    alignItems: "center",
   },
   mainContainer: {
     flex: 1,
+    width: "100%",
+    maxWidth: 480,
     backgroundColor: "#0a0f1d",
+    borderLeftWidth: Platform.OS === "web" ? 1 : 0,
+    borderRightWidth: Platform.OS === "web" ? 1 : 0,
+    borderColor: "#1e293b",
   },
 });
